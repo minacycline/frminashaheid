@@ -330,7 +330,7 @@ function introEl() {
 function listEl() {
   const v = document.createElement("div"); v.className = "view";
   v.innerHTML = `<div class="bar"><button class="btn" data-open="set" aria-label="Settings">${ICON.gear}</button><span class="mid"></span>
-      <button class="btn" data-go="intro" aria-label="Home">${ICON.cross}</button></div>
+      <button class="btn" data-open="list" aria-label="Fractions panel">${ICON.list}</button></div>
     <div class="wrap">${titleBlock()}
       <input class="search" type="search" placeholder="Search English or Arabic / بحث" value="${esc(query)}" aria-label="Search">
       <div class="lst">${listHTML(query)}</div>
@@ -362,7 +362,7 @@ function readerEl(f) {
   const p = readerParts(f);
   const bar = `<div class="bar"><button class="btn" data-open="set" aria-label="Settings">${ICON.gear}</button>
     <span class="mid">${read === "book" ? "" : esc(shortName(lang === "ar" && f.ar ? f.ar : f.en))}</span>
-    <button class="btn" data-open="list" aria-label="All fractions">${ICON.list}</button></div>`;
+    <button class="btn" data-go="list" aria-label="All fractions">${ICON.list}</button></div>`;
   if (read === "scroll") {
     v.className = "view";
     v.innerHTML = bar + `<div class="wrap">${titleBlock()}${p.head}<div class="text${p.rtl ? " rtl" : ""}">${p.rows.join("")}</div>${p.tail}</div>`;
@@ -674,7 +674,7 @@ function decide(dir, edge) {
     return book.i > 0 ? "page" : "set";
   }
   if (dir > 0) return "set";
-  return route.name === "reader" ? "list" : null;
+  return route.name === "reader" || route.name === "list" ? "list" : null;
 }
 function endSwipe(e) {
   if (!g || (e && e.pointerId !== g.id)) return;
