@@ -222,6 +222,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--head);outl
 @media(max-width:420px){.row{gap:10px}.item{grid-template-columns:1fr 1fr 12px}}
 .xc{display:inline-block;width:22px;height:22px;background:currentColor;-webkit-mask:url(cross-white.png) center/contain no-repeat;mask:url(cross-white.png) center/contain no-repeat;vertical-align:middle}
 .drawer .dhome .btn .xc{width:22px;height:22px}
+.bar .btn{background:#7a2430;border-color:#7a2430;color:#f6e9d7;border-radius:12px}
+.bar .btn:active{background:#5e1b25}
 </style>
 </head>
 <body>
@@ -271,8 +273,8 @@ const norm = t => String(t).toLowerCase().replace(/[ً-ْـ]/g, "");
 const hasAr = f => !!f.ar || f.lines.some(l => l.ar);
 const linesOf = f => f.lines.map(l => Array.isArray(l) ? {en: l[0], ar: l[1]} : l);
 const ICON = {
-  gear: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>`,
-  list: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>`,
+  gear: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.3c.4-1.8 3-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.4.8 2.5 2.4a1.7 1.7 0 0 0 1 2.5c1.8.5 1.8 3 0 3.5a1.7 1.7 0 0 0-1 2.5c.9 1.6-1 3.4-2.5 2.5a1.7 1.7 0 0 0-2.6 1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 0 0-2.6-1c-1.5.9-3.4-.9-2.5-2.5a1.7 1.7 0 0 0-1-2.5c-1.8-.5-1.8-3 0-3.5a1.7 1.7 0 0 0 1-2.5c-.9-1.6 1-3.3 2.5-2.4a1.7 1.7 0 0 0 2.6-1.1z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  list: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h8M13 9h5M13 15h8M13 19h5"/><rect x="3" y="4" width="6" height="6" rx="1"/><rect x="3" y="14" width="6" height="6" rx="1"/></svg>`,
   cross: `<span class="xc" aria-hidden="true"></span>`,
   phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>`
 };
@@ -337,6 +339,7 @@ function listEl() {
   inp.addEventListener("input", () => { query = inp.value; $(".lst", v).innerHTML = listHTML(query); });
   return v;
 }
+function shortName(t) { const i = String(t).indexOf(":"); return i > 0 ? String(t).slice(0, i).trim() : String(t); }
 function readerParts(f) {
   const a = hasAr(f), show = lang === "en" || !a ? "en" : lang, missingAr = lang !== "en" && !a;
   const rows = linesOf(f).map(l => {
@@ -358,7 +361,7 @@ function readerEl(f) {
   const v = document.createElement("div");
   const p = readerParts(f);
   const bar = `<div class="bar"><button class="btn" data-open="set" aria-label="Settings">${ICON.gear}</button>
-    <span class="mid">${read === "book" ? "" : esc(lang === "ar" && f.ar ? f.ar : f.en)}</span>
+    <span class="mid">${read === "book" ? "" : esc(shortName(lang === "ar" && f.ar ? f.ar : f.en))}</span>
     <button class="btn" data-open="list" aria-label="All fractions">${ICON.list}</button></div>`;
   if (read === "scroll") {
     v.className = "view";

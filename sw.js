@@ -1,7 +1,7 @@
 /* Lets the installed app open with no internet (for example in church with weak Wi-Fi).
    Always tries the internet first so new fractions and fixes show up, and falls back
    to the last saved copy when offline. */
-const CACHE = "fractions-v4";
+const CACHE = "fractions-v5";
 const CORE = ["./", "index.html", "fractions.js", "manifest.webmanifest",
   "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "cross-white.png", "bg-cross-light.png", "bg-cross-dark.png"];
 
