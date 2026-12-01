@@ -118,11 +118,22 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--head);outl
 .page .pno{height:34px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--head);opacity:.7}
 .page .shade{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.35))}
 .page.under .shade{background:rgba(0,0,0,.25)}
+/* open book (two pages side by side when the screen is sideways) */
+.spr{position:absolute;inset:0}
+.spr .page{right:auto;width:50%}
+.spr .page.pl{left:0;transform-origin:right center;box-shadow:inset -16px 0 20px -14px rgba(0,0,0,.3)}
+.spr .page.pr{left:50%;transform-origin:left center}
+.spr .page.pl .shade{background:linear-gradient(270deg,rgba(0,0,0,0),rgba(0,0,0,.35))}
+
+/* the whole app can be turned sideways when the phone is held the other way */
+#root{position:fixed;top:0;left:0;overflow:hidden;transform-origin:0 0;background:var(--bg)}
+#root.rot .view,#root.rot .drawer{touch-action:none}
+#root.short .set{margin-top:10px}#root.short .drawer h3{font-size:20px}#root.short .seg button{min-height:42px}#root.short .seg button .s{display:none}#root.short .size .btn{height:42px}#root.short .tip{margin-top:12px}
 
 /* drawers */
 .scrim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40}
 .scrim.on{pointer-events:auto}
-.drawer{position:fixed;top:0;bottom:0;width:min(86vw,380px);z-index:50;background:var(--panel);overflow-y:auto;
+.drawer{position:fixed;top:0;bottom:0;width:min(86%,380px);z-index:50;background:var(--panel);overflow-y:auto;
   padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 30px);box-shadow:0 0 40px rgba(0,0,0,.3);touch-action:pan-y}
 .drawer.left{left:0;transform:translateX(-105%)}
 .drawer.right{right:0;transform:translateX(105%)}
@@ -146,10 +157,12 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--head);outl
 </head>
 <body>
 <svg width='0' height='0' style='position:absolute' aria-hidden='true'><symbol id='cc' viewBox='0 0 100 100'><g fill='currentColor'><g transform='rotate(0 50 50)'><rect x='44' y='20' width='12' height='30'/><path d='M36 24 Q50 18 64 24 L64 18 Q50 12 36 18 Z'/><circle cx='37' cy='16' r='5'/><circle cx='50' cy='9' r='5.5'/><circle cx='63' cy='16' r='5'/><path d='M47 20 L50 12 L53 20 Z'/></g><g transform='rotate(90 50 50)'><rect x='44' y='20' width='12' height='30'/><path d='M36 24 Q50 18 64 24 L64 18 Q50 12 36 18 Z'/><circle cx='37' cy='16' r='5'/><circle cx='50' cy='9' r='5.5'/><circle cx='63' cy='16' r='5'/><path d='M47 20 L50 12 L53 20 Z'/></g><g transform='rotate(180 50 50)'><rect x='44' y='20' width='12' height='30'/><path d='M36 24 Q50 18 64 24 L64 18 Q50 12 36 18 Z'/><circle cx='37' cy='16' r='5'/><circle cx='50' cy='9' r='5.5'/><circle cx='63' cy='16' r='5'/><path d='M47 20 L50 12 L53 20 Z'/></g><g transform='rotate(270 50 50)'><rect x='44' y='20' width='12' height='30'/><path d='M36 24 Q50 18 64 24 L64 18 Q50 12 36 18 Z'/><circle cx='37' cy='16' r='5'/><circle cx='50' cy='9' r='5.5'/><circle cx='63' cy='16' r='5'/><path d='M47 20 L50 12 L53 20 Z'/></g><rect x='38' y='38' width='24' height='24' rx='3'/></g><rect x='45' y='45' width='10' height='10' style='fill:var(--bg)' transform='rotate(45 50 50)'/></symbol></svg>
+<div id="root">
 <div id="app"></div>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer left" id="dSet" aria-label="Settings"></aside>
 <aside class="drawer right" id="dList" aria-label="All fractions"></aside>
+</div>
 <script src="fractions.js"></script>
 <script>
 {
@@ -158,12 +171,30 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const app = $("#app"), scrim = $("#scrim"), dSet = $("#dSet"), dList = $("#dList");
+const app = $("#app"), scrim = $("#scrim"), dSet = $("#dSet"), dList = $("#dList"), root = $("#root");
 
 /* ---------- SETTINGS (remembered on this phone) ---------- */
 let size = +store("fsize") || 22;
 let lang = store("lang") || "both";        /* both | en | ar */
 let read = store("read") || "scroll";      /* scroll | book */
+let orient = store("orient") || "auto";    /* auto | port | land */
+
+/* ---------- SCREEN: follow the phone, or turn the app sideways ourselves ---------- */
+let rot = false, LW = innerWidth, LH = innerHeight;
+const W = () => LW, H = () => LH;
+function layout() {
+  const sw = innerWidth, sh = innerHeight, phoneLand = sw > sh;
+  const want = orient === "auto" ? phoneLand : orient === "land";
+  rot = want !== phoneLand;
+  LW = rot ? sh : sw; LH = rot ? sw : sh;
+  root.style.width = LW + "px"; root.style.height = LH + "px";
+  root.style.transform = rot ? `translate(${sw}px,0) rotate(90deg)` : "none";
+  root.classList.toggle("rot", rot);
+  root.classList.toggle("short", LH < 520);
+}
+/* screen point -> point inside the (possibly turned) app */
+const pt = e => rot ? {x: e.clientY, y: innerWidth - e.clientX} : {x: e.clientX, y: e.clientY};
+layout();
 const applySize = () => document.documentElement.style.setProperty("--fs", size + "px");
 applySize();
 
@@ -269,8 +300,10 @@ function readerEl(f) {
 /* ---------- BOOK: split the fraction into pages that fit the screen ---------- */
 function paginate(v, keep) {
   const f = v._f, st = $(".stage", v), p = readerParts(f);
+  const spread = W() > H() && W() >= 560;             /* sideways: an open book with two pages */
   st.innerHTML = "";
   const mk = () => { const d = document.createElement("div"); d.className = "page";
+    if (spread) { d.style.right = "auto"; d.style.width = (st.clientWidth / 2) + "px"; }
     d.innerHTML = `<div class="pin"></div><div class="pno"></div><div class="shade"></div>`; st.appendChild(d); return d; };
   const txt = r => `<div class="text${p.rtl ? " rtl" : ""}">${r}</div>`;
   const pages = []; let pg = mk(), pin = $(".pin", pg), body = p.head, rowsOnPage = "";
@@ -288,14 +321,34 @@ function paginate(v, keep) {
     if (!fits() && (keepRows || body)) { put(); pages.push(pg); pg = mk(); pin = $(".pin", pg); pin.innerHTML = p.tail; } }
   pages.push(pg);
   pages.forEach((x, i) => { $(".pno", x).textContent = `${i + 1} / ${pages.length}`; const pi = $(".pin", x); if (pi.scrollHeight > pi.clientHeight + 1) pi.classList.add("tall"); });
-  const at = keep ? Math.min(pages.length - 1, Math.round(keep * (pages.length - 1))) : 0;
-  book = {v, pages, i: at};
+  let units = pages;
+  if (spread) {                                   /* pair the pages: left and right of the open book */
+    units = [];
+    for (let k = 0; k < pages.length; k += 2) {
+      const s = document.createElement("div"); s.className = "spr";
+      const L = pages[k], R = pages[k + 1] || mk();
+      if (!pages[k + 1]) R.querySelector(".pno").textContent = "";
+      [L, R].forEach(x => { x.style.width = ""; x.style.right = ""; });
+      L.classList.add("pl"); R.classList.add("pr"); s.append(L, R); st.appendChild(s);
+      s._L = L; s._R = R; units.push(s);
+    }
+  }
+  const pageAt = keep ? Math.round(keep * (pages.length - 1)) : 0;
+  const at = Math.min(units.length - 1, spread ? Math.floor(pageAt / 2) : pageAt);
+  book = {v, pages, units, spread, i: at, drag: 0};
   placeBook(0, false);
-  $(".mid", v).textContent = `Page ${at + 1} of ${pages.length}`;
 }
-/* t: -1 turned away (left), 0 open, 1 waiting underneath */
+const bookLabel = () => {
+  if (!book.spread) return `Page ${book.i + 1} of ${book.pages.length}`;
+  const a = book.i * 2 + 1, b = Math.min(a + 1, book.pages.length);
+  return a === b ? `Page ${a} of ${book.pages.length}` : `Pages ${a}–${b} of ${book.pages.length}`;
+};
+const bookPos = () => book ? (book.spread ? book.i * 2 : book.i) / Math.max(1, book.pages.length - 1) : 0;
+/* single page. t: -1 turned away (left), 0 open, 1 waiting underneath */
 function placeBook(drag, anim) {
   if (!book) return;
+  book.drag = drag;
+  if (book.spread) { placeSpread(drag); $(".mid", book.v).textContent = bookLabel(); return; }
   const T = anim && !reduce ? "transform .5s var(--ease)" : "none";
   book.pages.forEach((p, i) => {
     let t = Math.max(-1, Math.min(1, (i - book.i) + drag));
@@ -305,14 +358,45 @@ function placeBook(drag, anim) {
     if (t <= 0) { p.classList.remove("under"); p.style.zIndex = 2; p.style.transform = `rotateY(${t * 100}deg)`; sh.style.opacity = -t; }
     else { p.classList.add("under"); p.style.zIndex = 1; p.style.transform = "none"; sh.style.opacity = t * .6; }
   });
-  $(".mid", book.v).textContent = `Page ${book.i + 1} of ${book.pages.length}`;
+  $(".mid", book.v).textContent = bookLabel();
+}
+/* open book. drag < 0 turns forward (right page lifts over the spine), drag > 0 turns back */
+function placeSpread(d) {
+  const i = book.i, U = book.units, p = Math.min(1, Math.abs(d));
+  const set = (pg, vis, z, tf, sh) => { pg.style.transition = "none"; pg.style.visibility = vis ? "visible" : "hidden"; pg.style.zIndex = z;
+    pg.style.transform = tf || "none"; const s = $(".shade", pg); s.style.transition = "none"; s.style.opacity = sh || 0; };
+  U.forEach((u, j) => { u.style.visibility = "hidden"; set(u._L, 0, 0); set(u._R, 0, 0); });
+  const cur = U[i]; cur.style.visibility = "visible";
+  if (d < 0 && U[i + 1]) {
+    const nx = U[i + 1]; nx.style.visibility = "visible";
+    set(cur._L, 1, 3); set(nx._R, 1, 1, "", (1 - p) * .5);
+    set(cur._R, p < .5, 4, `rotateY(${-180 * Math.min(p, .5)}deg)`, p * 1.4);
+    set(nx._L, p > .5, 5, `rotateY(${180 * (1 - p)}deg)`, (1 - p) * 1.4);
+  } else if (d > 0 && U[i - 1]) {
+    const pv = U[i - 1]; pv.style.visibility = "visible";
+    set(cur._R, 1, 3); set(pv._L, 1, 1, "", (1 - p) * .5);
+    set(cur._L, p < .5, 4, `rotateY(${180 * Math.min(p, .5)}deg)`, p * 1.4);
+    set(pv._R, p > .5, 5, `rotateY(${-180 * (1 - p)}deg)`, (1 - p) * 1.4);
+  } else { set(cur._L, 1, 3, d > 0 ? `rotateY(${d * 12}deg)` : ""); set(cur._R, 1, 3, d < 0 ? `rotateY(${d * 12}deg)` : ""); }
+}
+/* smooth movement of the open book to a target position, then settle */
+let tween = 0;
+function animBook(to, done) {
+  cancelAnimationFrame(tween);
+  const from = book.drag, t0 = performance.now(), dur = reduce ? 1 : 520;
+  const ease = x => 1 - Math.pow(1 - x, 3);
+  const step = now => { const k = Math.min(1, (now - t0) / dur); placeBook(from + (to - from) * ease(k), false);
+    if (k < 1) tween = requestAnimationFrame(step); else { done && done(); } };
+  tween = requestAnimationFrame(step);
 }
 function turn(d) {
   if (!book) return;
-  const n = book.i + d;
-  if (n >= 0 && n < book.pages.length) book.i = n;
+  const n = book.i + d, ok = n >= 0 && n < book.units.length;
+  if (book.spread) { if (!ok) return animBook(0); return animBook(-d, () => { book.i = n; placeBook(0, false); }); }
+  if (ok) book.i = n;
   placeBook(0, true);
 }
+function settle() { if (book.spread) animBook(0); else placeBook(0, true); }
 
 /* ---------- iPHONE PUSH between screens ---------- */
 let busy = false;
@@ -341,7 +425,7 @@ function render(dir) {
   if (r.name === "reader") view.scrollTop = 0;
 }
 function rerender() {               /* after a settings change: same screen, no animation, keep your place */
-  const pos = book ? book.i / Math.max(1, book.pages.length - 1) : view.scrollTop / Math.max(1, view.scrollHeight - view.clientHeight);
+  const pos = book ? bookPos() : view.scrollTop / Math.max(1, view.scrollHeight - view.clientHeight);
   const old = view; view = route.name === "reader" ? readerEl(route.f) : route.name === "list" ? listEl() : introEl();
   app.appendChild(view); old.remove();
   if (view.classList.contains("book")) paginate(view, pos); else { book = null; view.scrollTop = pos * (view.scrollHeight - view.clientHeight); }
@@ -360,7 +444,9 @@ function buildSet() {
       ${seg("read", read, [["scroll", "Scroll", "one long page"], ["book", "Book", "turn the pages"]])}</div>
     <div class="set"><div class="lbl"><span>Language</span><span class="ar">اللغة</span></div>
       ${seg("lang", lang, [["both", "Both"], ["en", "English"], ["ar", "عربي", "", "ar"]])}</div>
-    <p class="tip">Swipe right to open settings, swipe left for the list of fractions.${read === "book" ? " In Book, swipe in the middle of the page to turn it; start at the very edge of the screen to open these panels." : ""}</p>`;
+    <div class="set"><div class="lbl"><span>Screen</span><span class="ar">اتجاه الشاشة</span></div>
+      ${seg("orient", orient, [["auto", "Auto", "follows the phone"], ["port", "Vertical", "upright"], ["land", "Horizontal", "sideways"]])}</div>
+    <p class="tip">Swipe right to open settings, swipe left for the list of fractions.${read === "book" ? " In Book, swipe in the middle of the page to turn it; start at the very edge of the screen to open these panels. Sideways, Book shows two pages like an open book." : ""}${orient !== "auto" ? " Turn your phone to match the screen setting." : ""}</p>`;
 }
 function buildList() {
   dList.innerHTML = `<h3>Fractions <span class="ar">القِسَم</span></h3>
@@ -385,7 +471,7 @@ scrim.addEventListener("click", closeDrawer);
 let swallow = false;
 document.addEventListener("click", e => {
   if (swallow) { e.stopPropagation(); e.preventDefault(); swallow = false; return; }
-  const t = e.target.closest("[data-id],[data-go],[data-open],[data-size],[data-read],[data-lang]");
+  const t = e.target.closest("[data-id],[data-go],[data-open],[data-size],[data-read],[data-lang],[data-orient]");
   if (!t || busy) return;
   if (t.dataset.id) { const was = open; closeDrawer(); setTimeout(() => location.hash = "f-" + t.dataset.id, was ? 120 : 0); }
   else if (t.dataset.go) { closeDrawer(); location.hash = t.dataset.go === "intro" ? "" : t.dataset.go; }
@@ -393,32 +479,47 @@ document.addEventListener("click", e => {
   else if (t.dataset.size) { size = Math.max(15, Math.min(36, size + +t.dataset.size)); store("fsize", size); applySize(); buildSet(); rerender(); drawerPos("set", 1, false); }
   else if (t.dataset.read) { read = t.dataset.read; store("read", read); buildSet(); rerender(); drawerPos("set", 1, false); }
   else if (t.dataset.lang) { lang = t.dataset.lang; store("lang", lang); buildSet(); rerender(); drawerPos("set", 1, false); }
+  else if (t.dataset.orient) {
+    orient = t.dataset.orient; store("orient", orient);
+    /* phones that allow it (mostly Android, full screen) lock for real; everywhere else the app turns itself */
+    try { const so = screen.orientation; if (so && so.lock) { if (orient === "auto") so.unlock && so.unlock(); else so.lock(orient === "land" ? "landscape" : "portrait").catch(() => {}); } } catch (err) {}
+    reflow(); buildSet(); drawerPos("set", 1, false);
+  }
 }, true);
+function reflow() { const pos = book ? bookPos() : null; layout(); if (book) paginate(view, pos); }
 
 /* ---------- SWIPES ----------
    finger moves left to right  -> settings (on a book page: previous page, unless on page 1 or started at the left edge)
-   finger moves right to left  -> list of fractions (on a book page: next page, unless on the last page or started at the right edge) */
+   finger moves right to left  -> list of fractions (on a book page: next page, unless on the last page or started at the right edge)
+   when the app is turned sideways by the Screen setting, scrolling is done here too */
 const EDGE = 36;
-let g = null;
+let g = null, glide = 0;
 document.addEventListener("pointerdown", e => {
   if (busy || e.button > 0) return;
-  g = {x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, lock: null, act: null,
-       edge: e.clientX < EDGE ? "L" : e.clientX > innerWidth - EDGE ? "R" : null, id: e.pointerId};
+  cancelAnimationFrame(glide);
+  const q = pt(e);
+  g = {x: q.x, y: q.y, ly: q.y, vy: 0, lt: performance.now(), t: performance.now(), dx: 0, lock: null, act: null,
+       edge: q.x < EDGE ? "L" : q.x > W() - EDGE ? "R" : null, id: e.pointerId,
+       sc: e.target.closest && (e.target.closest(".drawer") || e.target.closest(".view:not(.book)"))};
 });
 document.addEventListener("pointermove", e => {
   if (!g || e.pointerId !== g.id) return;
-  g.dx = e.clientX - g.x; const dy = e.clientY - g.y;
+  const q = pt(e);
+  g.dx = q.x - g.x; const dy = q.y - g.y;
   if (!g.lock && (Math.abs(g.dx) > 10 || Math.abs(dy) > 10)) {
     g.lock = Math.abs(g.dx) > Math.abs(dy) * 1.2 ? "x" : "y";
     if (g.lock === "x") g.act = decide(g.dx > 0 ? 1 : -1, g.edge);
   }
+  if (g.lock === "y") {                      /* only needed while the app is turned sideways */
+    if (rot && g.sc) { e.preventDefault(); const now = performance.now(), step = q.y - g.ly;
+      g.sc.scrollTop -= step; g.vy = step / Math.max(1, now - g.lt); g.ly = q.y; g.lt = now; }
+    return;
+  }
   if (g.lock !== "x" || !g.act) return;
   e.preventDefault();
-  const w = g.act === "page" ? innerWidth : dSet.offsetWidth || 320;
-  if (g.act === "page") {
-    let d = g.dx / w;
-    placeBook(d, false);
-  } else if (g.act === "closeSet") drawerPos("set", Math.max(0, Math.min(1, 1 + g.dx / w)), false);
+  const w = g.act === "page" ? W() : dSet.offsetWidth || 320;
+  if (g.act === "page") placeBook(Math.max(-1, Math.min(1, g.dx / w)), false);
+  else if (g.act === "closeSet") drawerPos("set", Math.max(0, Math.min(1, 1 + g.dx / w)), false);
   else if (g.act === "closeList") drawerPos("list", Math.max(0, Math.min(1, 1 - g.dx / w)), false);
   else if (g.act === "set") { buildOnce("set"); drawerPos("set", Math.max(0, Math.min(1, g.dx / w)), false); }
   else if (g.act === "list") { buildOnce("list"); drawerPos("list", Math.max(0, Math.min(1, -g.dx / w)), false); }
@@ -432,7 +533,7 @@ function decide(dir, edge) {
   if (route.name === "reader" && book) {
     if (dir > 0 && edge === "L") return "set";
     if (dir < 0 && edge === "R") return "list";
-    if (dir < 0) return book.i < book.pages.length - 1 ? "page" : "list";
+    if (dir < 0) return book.i < book.units.length - 1 ? "page" : "list";
     return book.i > 0 ? "page" : "set";
   }
   if (dir > 0) return "set";
@@ -441,11 +542,17 @@ function decide(dir, edge) {
 function endSwipe(e) {
   if (!g || (e && e.pointerId !== g.id)) return;
   const s = g; g = null; built = null;
+  if (s.lock === "y" && rot && s.sc && Math.abs(s.vy) > .05) {     /* keep gliding after a flick */
+    let v = s.vy * 16, last = performance.now();
+    const fly = now => { const k = (now - last) / 16; last = now; s.sc.scrollTop -= v * k; v *= Math.pow(.95, k);
+      if (Math.abs(v) > .3) glide = requestAnimationFrame(fly); };
+    glide = requestAnimationFrame(fly); swallow = true; setTimeout(() => swallow = false, 50); return;
+  }
   if (s.lock !== "x" || !s.act) return;
   swallow = Math.abs(s.dx) > 10; setTimeout(() => swallow = false, 50);
-  const v = s.dx / Math.max(1, performance.now() - s.t), w = s.act === "page" ? innerWidth : dSet.offsetWidth || 320;
+  const v = s.dx / Math.max(1, performance.now() - s.t), w = s.act === "page" ? W() : dSet.offsetWidth || 320;
   const far = Math.abs(s.dx) > w * .28 || Math.abs(v) > .45;
-  if (s.act === "page") { if (far) turn(s.dx < 0 ? 1 : -1); else placeBook(0, true); }
+  if (s.act === "page") { if (far) turn(s.dx < 0 ? 1 : -1); else settle(); }
   else if (s.act === "set" || s.act === "list") { if (far) { open = s.act; scrim.classList.add("on"); drawerPos(s.act, 1, true); } else { drawerPos(s.act, 0, true); setTimeout(() => { if (!open && view) view.style.transform = ""; }, 360); } }
   else if (s.act === "closeSet" || s.act === "closeList") { if (far) closeDrawer(); else drawerPos(open, 1, true); }
 }
@@ -457,7 +564,8 @@ addEventListener("keydown", e => {
   if (e.key === "Escape") closeDrawer();
   if (book && !open && e.target.tagName !== "INPUT") { if (e.key === "ArrowRight") turn(1); if (e.key === "ArrowLeft") turn(-1); }
 });
-let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (book) paginate(view, book.i / Math.max(1, book.pages.length - 1)); }, 200); });
+/* turning the phone: lay out again and keep your place */
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(reflow, 150); });
 addEventListener("hashchange", () => render());
 route = parse(); render(0);
 }
