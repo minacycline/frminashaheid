@@ -8,6 +8,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fractions">
 <meta name="theme-color" content="#faf7ee">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600&family=Gelasio:wght@400;600;700&display=swap" rel="stylesheet">
@@ -60,7 +64,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--head);outl
 .ptitle .ar{font-size:clamp(28px,7.5vw,42px);line-height:1.3;font-weight:400;text-align:center;margin:0}
 
 /* intro */
-.intro{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 22px;gap:18px}
+.intro{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 22px 90px;gap:18px}
 .emb{width:min(200px,48vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:var(--head);background:var(--card);
   box-shadow:0 0 0 1.5px var(--head),0 0 0 9px var(--bg),0 0 0 10.5px var(--line),0 18px 40px -18px rgba(30,40,70,.35)}
 .emb svg{width:72%;height:72%}
@@ -73,6 +77,31 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--head);outl
   min-height:56px;min-width:min(280px,80vw);border-radius:999px;padding:0 28px;margin-top:8px;display:inline-flex;gap:12px;align-items:center;justify-content:center}
 .enter .ar{font-size:20px}
 .count{font-size:13px;opacity:.6;margin:0}
+
+.howto{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;justify-content:center}
+.howto button{appearance:none;border:0;background:none;color:var(--head);font:600 15px Gelasio,serif;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.howto svg{width:18px;height:18px}
+
+/* install guide */
+.guide{max-width:620px;margin:0 auto;padding:14px 16px 50px}
+.guide h1{margin:6px 0 4px;color:var(--head);font-size:clamp(26px,7vw,36px);line-height:1.1;text-wrap:balance}
+.guide .lead{margin:0 0 16px;opacity:.8}
+.guide .seg{margin-bottom:18px}
+.step{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;padding:16px 0;border-top:1px solid var(--line)}
+.step .n{width:40px;height:40px;border-radius:50%;background:var(--head);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:18px}
+.step h3{margin:6px 0 4px;font-size:19px;color:var(--head);line-height:1.25}
+.step p{margin:0 0 10px;font-size:16px;line-height:1.45}
+.step .k{font-weight:700;white-space:nowrap}
+.il{display:block;width:100%;max-width:330px;height:auto;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.il .ph{fill:light-dark(#f3f1ea,#2a3344)}.il .bar{fill:light-dark(#ffffff,#3a4458)}.il .ln{fill:light-dark(#d9d4c6,#4b566c)}
+.il .tx{fill:var(--ink);font:13px Gelasio,serif}.il .tx.s{font-size:11px;opacity:.7}.il .tx.b{font-weight:700}
+.il .hd{fill:var(--head)}.il .on{fill:#34c759}.il .ic{fill:#34476a}.il .icx{fill:#faf7ee}
+.il .ring{fill:none;stroke:#d4962b;stroke-width:3;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{stroke-opacity:.35}}
+@media(prefers-reduced-motion:reduce){.il .ring{animation:none}}
+.installbtn{appearance:none;border:0;width:100%;min-height:56px;border-radius:14px;background:var(--head);color:var(--bg);font:600 18px Gelasio,serif;cursor:pointer;margin:4px 0 18px}
+.done{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.gnote{font-size:14px;opacity:.75;margin-top:18px;line-height:1.45}
 
 /* list (page and drawer) */
 .search{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px Gelasio,Georgia,serif;padding:0 14px;margin:4px 0 12px}
@@ -204,8 +233,10 @@ const linesOf = f => f.lines.map(l => Array.isArray(l) ? {en: l[0], ar: l[1]} : 
 const ICON = {
   gear: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>`,
   list: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>`,
-  cross: `<svg><use href="#cc"/></svg>`
+  cross: `<svg><use href="#cc"/></svg>`,
+  phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>`
 };
+const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const titleBlock = () => lang === "en" ? `<div class="ptitle one"><h1>The Prayers of the Fractions</h1></div>`
   : lang === "ar" ? `<div class="ptitle one"><p class="ar">صلوات القِسَم</p></div>`
   : `<div class="ptitle"><h1>The Prayers of the Fractions</h1><p class="ar">صلوات القِسَم</p></div>`;
@@ -216,9 +247,10 @@ function parse() {
   const h = location.hash;
   const f = FRACTIONS.find(x => "#f-" + x.id === h);
   if (f) return {name: "reader", f, i: FRACTIONS.indexOf(f)};
-  return h === "#list" ? {name: "list"} : {name: "intro"};
+  return h === "#list" ? {name: "list"} : h === "#install" ? {name: "install"} : {name: "intro"};
 }
-const depth = r => r.name === "intro" ? 0 : r.name === "list" ? 1 : 2;
+const depth = r => r.name === "intro" ? 0 : r.name === "reader" ? 2 : 1;
+const screenFor = r => r.name === "reader" ? readerEl(r.f) : r.name === "list" ? listEl() : r.name === "install" ? installEl() : introEl();
 
 /* ---------- LIST ITEMS (used by the list page and the right drawer) ---------- */
 function listHTML(q, curId) {
@@ -248,7 +280,8 @@ function introEl() {
     <h1>The Prayers of the Fractions</h1><p class="art ar">صلوات القِسَم</p><div class="orn"></div>
     <p class="sub">Coptic Orthodox Church<span class="ar">الكنيسة القبطية الأرثوذكسية</span></p>
     <button class="enter" data-go="list">Enter <span aria-hidden="true">·</span> <span class="ar">دخول</span></button>
-    <p class="count">English and Arabic, side by side</p></main>`;
+    <p class="count">English and Arabic, side by side</p></main>
+    ${installed() ? "" : `<div class="howto"><button data-go="install">${ICON.phone}Learn How to Turn This Into An App</button></div>`}`;
   return v;
 }
 function listEl() {
@@ -294,6 +327,64 @@ function readerEl(f) {
     v.innerHTML = bar + `<div class="stage"></div>`;
   }
   v._f = f;
+  return v;
+}
+
+
+/* ---------- HOW TO TURN THIS INTO AN APP ---------- */
+let os = "ios", askInstall = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); askInstall = e; if (route.name === "install") rerender(); });
+addEventListener("appinstalled", () => { askInstall = null; if (route.name === "install") rerender(); });
+const R = (x, y, w, h) => `<rect class="ring" x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(h / 2, 12)}"/>`;
+const svg = body => `<svg class="il" viewBox="0 0 300 170" role="img" aria-hidden="true">${body}</svg>`;
+const page = `<rect class="ph" x="0" y="0" width="300" height="170"/><rect class="ln" x="24" y="22" width="150" height="10" rx="5"/><rect class="ln" x="24" y="42" width="230" height="7" rx="3.5"/><rect class="ln" x="24" y="56" width="200" height="7" rx="3.5"/><rect class="ln" x="24" y="70" width="215" height="7" rx="3.5"/>`;
+const appIcon = (x, y, s) => `<rect class="ic" x="${x}" y="${y}" width="${s}" height="${s}" rx="${s * .22}"/><svg x="${x + s * .17}" y="${y + s * .17}" width="${s * .66}" height="${s * .66}" style="color:#faf7ee"><use href="#cc"/></svg>`;
+const ILL = {
+  /* iPhone, Safari (iOS 26) */
+  safari: svg(page + `<rect class="bar" x="16" y="122" width="214" height="34" rx="17"/><text class="tx s" x="40" y="143">minacycline.github.io</text><rect class="bar" x="238" y="122" width="46" height="34" rx="17"/><text class="tx b" x="250" y="144">•••</text>` + R(14, 120, 218, 38)),
+  dots: svg(page + `<rect class="bar" x="16" y="122" width="214" height="34" rx="17"/><text class="tx s" x="40" y="143">minacycline.github.io</text><rect class="bar" x="238" y="122" width="46" height="34" rx="17"/><text class="tx b" x="250" y="144">•••</text>` + R(234, 118, 54, 42)),
+  share: svg(page + `<rect class="bar" x="120" y="30" width="164" height="128" rx="16"/><text class="tx" x="138" y="58">Copy</text><text class="tx" x="138" y="88">Share</text><path class="hd" d="M262 78l-6 6h4v8h4v-8h4z"/><rect class="hd" x="255" y="92" width="14" height="2"/><text class="tx" x="138" y="118">Add to Bookmarks</text><text class="tx" x="138" y="146">New Tab</text>` + R(126, 70, 152, 28)),
+  addhome: svg(`<rect class="ph" x="0" y="0" width="300" height="170"/><rect class="bar" x="10" y="18" width="280" height="140" rx="16"/><text class="tx" x="30" y="48">Copy</text><rect class="ln" x="24" y="60" width="252" height="1"/><text class="tx" x="30" y="84">Add to Reading List</text><rect class="ln" x="24" y="96" width="252" height="1"/><text class="tx b" x="30" y="122">Add to Home Screen</text><rect class="hd" x="250" y="108" width="18" height="18" rx="4" fill-opacity=".15"/><path class="hd" d="M258 111h2v6h6v2h-6v6h-2v-6h-6v-2h6z"/>` + R(18, 103, 264, 30)),
+  add: svg(`<rect class="ph" x="0" y="0" width="300" height="170"/><rect class="bar" x="10" y="12" width="280" height="150" rx="16"/><text class="tx" x="26" y="38">Cancel</text><text class="tx b" x="96" y="38">Add to Home Screen</text><text class="tx b" x="250" y="38">Add</text>` + appIcon(26, 56, 44) + `<text class="tx b" x="84" y="76">Fractions</text><text class="tx s" x="84" y="94">minacycline.github.io</text><rect class="ln" x="26" y="114" width="248" height="1"/><text class="tx" x="26" y="142">Open as Web App</text><rect class="on" x="230" y="126" width="44" height="26" rx="13"/><circle cx="261" cy="139" r="11" fill="#fff"/>` + R(240, 20, 46, 26)),
+  home: svg(`<rect class="ph" x="0" y="0" width="300" height="170"/>` + [0, 1, 2, 3].map(i => `<rect class="ln" x="${34 + i * 62}" y="20" width="46" height="46" rx="11"/>`).join("") + [0, 2, 3].map(i => `<rect class="ln" x="${34 + i * 62}" y="94" width="46" height="46" rx="11"/>`).join("") + appIcon(96, 94, 46) + `<text class="tx s" x="96" y="156">Fractions</text>` + R(90, 88, 58, 74)),
+  /* Android, Chrome */
+  chrome: svg(page.replace(/y="(22|42|56|70)"/g, (m, y) => `y="${+y + 40}"`) + `<rect class="bar" x="0" y="0" width="300" height="46"/><rect class="ln" x="14" y="10" width="232" height="26" rx="13"/><text class="tx s" x="30" y="27">minacycline.github.io</text><text class="tx b" x="266" y="30">⋮</text>` + R(10, 6, 240, 34)),
+  amenu: svg(page.replace(/y="(22|42|56|70)"/g, (m, y) => `y="${+y + 40}"`) + `<rect class="bar" x="0" y="0" width="300" height="46"/><rect class="ln" x="14" y="10" width="232" height="26" rx="13"/><text class="tx b" x="266" y="30">⋮</text>` + R(254, 6, 34, 34)),
+  alist: svg(`<rect class="ph" x="0" y="0" width="300" height="170"/><rect class="bar" x="110" y="8" width="182" height="154" rx="10"/><text class="tx" x="126" y="36">New tab</text><text class="tx" x="126" y="64">Bookmarks</text><text class="tx b" x="126" y="98">Add to Home screen</text><text class="tx" x="126" y="132">Desktop site</text>` + R(116, 80, 170, 28)),
+  ainstall: svg(`<rect class="ph" x="0" y="0" width="300" height="170"/><rect class="bar" x="20" y="16" width="260" height="140" rx="20"/><text class="tx b" x="40" y="46">Install app</text>` + appIcon(40, 62, 40) + `<text class="tx b" x="92" y="80">Fractions</text><text class="tx s" x="92" y="96">minacycline.github.io</text><text class="tx" x="150" y="140">Cancel</text><text class="tx b" x="222" y="140">Install</text>` + R(208, 120, 64, 30))
+};
+const STEPS = {
+  ios: [
+    ["Open this page in Safari", `Use Safari, the iPhone's own browser, and open <span class="k">minacycline.github.io/frminashaheid</span>.`, "safari"],
+    ["Tap the three dots", `Tap <span class="k">•••</span> next to the address bar at the bottom. On older iPhones (iOS 18 or earlier) you will see the Share button (a square with an arrow up) instead: tap it and skip to step 4.`, "dots"],
+    ["Tap Share", `In the menu that opens, tap <span class="k">Share</span>.`, "share"],
+    ["Tap Add to Home Screen", `Scroll down the list and tap <span class="k">Add to Home Screen</span>.`, "addhome"],
+    ["Keep Open as Web App on, then tap Add", `Leave <span class="k">Open as Web App</span> switched on so it opens full screen like an app, then tap <span class="k">Add</span> at the top right.`, "add"],
+    ["Open it from your Home Screen", `The Coptic cross icon named <span class="k">Fractions</span> is now on your Home Screen. Open it from there from now on.`, "home"]
+  ],
+  android: [
+    ["Open this page in Chrome", `Use Google Chrome and open <span class="k">minacycline.github.io/frminashaheid</span>.`, "chrome"],
+    ["Tap the three dots", `Tap <span class="k">⋮</span> at the top right of Chrome.`, "amenu"],
+    ["Tap Add to Home screen", `Tap <span class="k">Add to Home screen</span>. On some phones this says <span class="k">Install app</span>.`, "alist"],
+    ["Tap Install", `Tap <span class="k">Install</span> to confirm.`, "ainstall"],
+    ["Open it from your Home screen", `The Coptic cross icon named <span class="k">Fractions</span> is on your Home screen and in your apps list.`, "home"]
+  ]
+};
+function installEl() {
+  const v = document.createElement("div"); v.className = "view";
+  const steps = STEPS[os].map(([h, p, k], i) => `<div class="step"><div class="n">${i + 1}</div><div><h3>${h}</h3><p>${p}</p>${ILL[k]}</div></div>`).join("");
+  v.innerHTML = `<div class="bar"><button class="btn" data-go="intro" aria-label="Back">‹</button><span class="mid">Install the app</span><span style="width:44px"></span></div>
+    <div class="guide">
+      <h1>Turn this into an app</h1>
+      <p class="lead">Add it to your phone's home screen once. It then opens full screen with its own icon, and works even with weak Wi-Fi.</p>
+      ${installed() ? `<div class="done">You are already using it as an app. Nothing else to do.</div>` : ""}
+      <div class="seg" role="group" aria-label="Phone type">
+        <button class="${os === "ios" ? "on" : ""}" data-os="ios" aria-pressed="${os === "ios"}">iPhone / iPad</button>
+        <button class="${os === "android" ? "on" : ""}" data-os="android" aria-pressed="${os === "android"}">Android</button></div>
+      ${os === "android" && askInstall ? `<button class="installbtn" data-install="1">Install now</button><p class="lead">Or do it by hand:</p>` : ""}
+      ${steps}
+      <p class="gnote">${os === "ios" ? "The menus can look slightly different depending on your iOS version. If you don't see Add to Home Screen, scroll to the bottom of the Share list, tap Edit Actions and add it." : "Menu names can differ slightly between phone makers. Other browsers such as Samsung Internet also have Add to Home screen in their menu."}</p>
+    </div>`;
   return v;
 }
 
@@ -421,12 +512,12 @@ function render(dir) {
     if (!dir && r.name === "reader" && route.name === "reader") dir = Math.sign(r.i - route.i);
   }
   route = r;
-  show(r.name === "reader" ? readerEl(r.f) : r.name === "list" ? listEl() : introEl(), dir);
+  show(screenFor(r), dir);
   if (r.name === "reader") view.scrollTop = 0;
 }
 function rerender() {               /* after a settings change: same screen, no animation, keep your place */
   const pos = book ? bookPos() : view.scrollTop / Math.max(1, view.scrollHeight - view.clientHeight);
-  const old = view; view = route.name === "reader" ? readerEl(route.f) : route.name === "list" ? listEl() : introEl();
+  const old = view; view = screenFor(route);
   app.appendChild(view); old.remove();
   if (view.classList.contains("book")) paginate(view, pos); else { book = null; view.scrollTop = pos * (view.scrollHeight - view.clientHeight); }
   buildList();
@@ -471,7 +562,7 @@ scrim.addEventListener("click", closeDrawer);
 let swallow = false;
 document.addEventListener("click", e => {
   if (swallow) { e.stopPropagation(); e.preventDefault(); swallow = false; return; }
-  const t = e.target.closest("[data-id],[data-go],[data-open],[data-size],[data-read],[data-lang],[data-orient]");
+  const t = e.target.closest("[data-id],[data-go],[data-open],[data-size],[data-read],[data-lang],[data-orient],[data-os],[data-install]");
   if (!t || busy) return;
   if (t.dataset.id) { const was = open; closeDrawer(); setTimeout(() => location.hash = "f-" + t.dataset.id, was ? 120 : 0); }
   else if (t.dataset.go) { closeDrawer(); location.hash = t.dataset.go === "intro" ? "" : t.dataset.go; }
@@ -479,6 +570,8 @@ document.addEventListener("click", e => {
   else if (t.dataset.size) { size = Math.max(15, Math.min(36, size + +t.dataset.size)); store("fsize", size); applySize(); buildSet(); rerender(); drawerPos("set", 1, false); }
   else if (t.dataset.read) { read = t.dataset.read; store("read", read); buildSet(); rerender(); drawerPos("set", 1, false); }
   else if (t.dataset.lang) { lang = t.dataset.lang; store("lang", lang); buildSet(); rerender(); drawerPos("set", 1, false); }
+  else if (t.dataset.os) { os = t.dataset.os; rerender(); }
+  else if (t.dataset.install) { if (askInstall) { askInstall.prompt(); askInstall.userChoice.finally(() => { askInstall = null; rerender(); }); } }
   else if (t.dataset.orient) {
     orient = t.dataset.orient; store("orient", orient);
     /* phones that allow it (mostly Android, full screen) lock for real; everywhere else the app turns itself */
@@ -529,7 +622,7 @@ const buildOnce = w => { if (built !== w) { built = w; w === "set" ? buildSet() 
 function decide(dir, edge) {
   if (open === "set") return dir < 0 ? "closeSet" : null;
   if (open === "list") return dir > 0 ? "closeList" : null;
-  if (route.name === "intro") return null;
+  if (route.name === "intro" || route.name === "install") return null;
   if (route.name === "reader" && book) {
     if (dir > 0 && edge === "L") return "set";
     if (dir < 0 && edge === "R") return "list";
@@ -567,6 +660,7 @@ addEventListener("keydown", e => {
 /* turning the phone: lay out again and keep your place */
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(reflow, 150); });
 addEventListener("hashchange", () => render());
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 route = parse(); render(0);
 }
 </script>
