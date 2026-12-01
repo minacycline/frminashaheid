@@ -65,12 +65,13 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--head);outl
 
 /* intro (2026-12-01, picked by Mina from previews): navy band with the titles and his cross, Enter in the middle, credit at the bottom */
 .intro{min-height:100%;display:flex;flex-direction:column;text-align:center}
-.iband{position:relative;overflow:hidden;background:#34476a;color:#fff;text-align:left;
+.iband{position:relative;overflow:hidden;background:#34476a;color:#fff;text-align:left;display:flex;align-items:center;gap:16px;
   margin:calc(-1 * env(safe-area-inset-top)) calc(-1 * env(safe-area-inset-right)) 0 calc(-1 * env(safe-area-inset-left));
   padding:calc(env(safe-area-inset-top) + 54px) calc(env(safe-area-inset-right) + 20px) 30px calc(env(safe-area-inset-left) + 20px)}
-.iband h1{position:relative;margin:0;max-width:74%;font-size:clamp(24px,6.6vw,32px);line-height:1.15;font-weight:700;color:#fff;text-wrap:balance}
-.iband .ar{position:relative;margin:6px 0 0;max-width:74%;font-size:clamp(20px,5.6vw,26px);line-height:1.4;color:#d9e1ef;text-align:left}
-.iband .icx{position:absolute;right:-6px;top:calc(env(safe-area-inset-top) + 40px);width:clamp(70px,19vw,104px);height:auto;opacity:.18;pointer-events:none}
+.iband .it{flex:1;min-width:0}
+.iband h1{position:relative;margin:0;font-size:clamp(24px,6.6vw,32px);line-height:1.15;font-weight:700;color:#fff;text-wrap:balance}
+.iband .ar{position:relative;margin:6px 0 0;font-size:clamp(20px,5.6vw,26px);line-height:1.4;color:#d9e1ef;text-align:left}
+.iband .icx{flex:none;width:clamp(84px,23vw,110px);height:auto;opacity:.32;margin-right:4px;pointer-events:none}
 .imid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 22px}
 .enter{appearance:none;border:0;cursor:pointer;background:var(--head);color:var(--bg);font:600 16px Gelasio,Georgia,serif;
   min-width:150px;min-height:56px;border-radius:18px;padding:9px 28px;display:inline-flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;line-height:1.2}
@@ -164,8 +165,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--head);outl
 /* drawers */
 .scrim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40}
 .scrim.on{pointer-events:auto}
-.drawer{position:fixed;top:0;bottom:0;width:min(86%,380px);z-index:50;background:var(--panel);overflow-y:auto;
-  padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 30px);box-shadow:0 0 40px rgba(0,0,0,.3);touch-action:pan-y}
+.drawer{position:fixed;top:0;bottom:0;width:max(50%,200px);max-width:380px;z-index:50;background:var(--panel);overflow-y:auto;
+  padding:calc(env(safe-area-inset-top) + 16px) 12px calc(env(safe-area-inset-bottom) + 24px);box-shadow:0 0 40px rgba(0,0,0,.3);touch-action:pan-y}
 .drawer.left{left:0;transform:translateX(-105%)}
 .drawer.right{right:0;transform:translateX(105%)}
 .drawer h3{margin:0 0 4px;color:var(--head);font-size:24px;display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -183,7 +184,44 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--head);outl
 .size .pv{text-align:center;color:var(--ink);line-height:1.2;overflow:hidden;white-space:nowrap}
 .tip{font-size:13px;opacity:.7;margin-top:24px;line-height:1.45}
 .dhome{display:flex;gap:8px;margin-top:6px}
+/* half-screen panels (2026-12-01, Mina): each side panel takes half the screen, compact and calm */
+.drawer h3{display:block;font-size:19px;line-height:1.15;margin:0 0 2px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.drawer h3 .ar{display:block;font-size:16px;font-weight:400;opacity:.8;margin-top:2px;text-align:left}
+.drawer .set{margin-top:14px}
+.drawer .set .lbl{font-size:11.5px;font-weight:600;letter-spacing:.02em;margin-bottom:6px;opacity:.85}
+.drawer .set .lbl .ar{font-size:12.5px}
+.drawer .seg{display:flex;flex-wrap:wrap;gap:6px;border:0;border-radius:0;overflow:visible;background:none}
+.drawer .seg button{flex:1 1 auto;min-height:34px;padding:4px 10px;font-size:13px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.drawer .seg button+button{border-left:1px solid var(--line)}
+.drawer .seg button.on{border-color:var(--head)}
+.drawer .seg button .s{display:none}
+.drawer .seg button.ar{font-size:14px}
+.drawer .size{grid-template-columns:36px 1fr 36px;gap:6px}
+.drawer .size .btn{height:34px;min-height:34px;padding:0;font-size:14px;border-radius:999px}
+.drawer .size .pv{font-size:15px!important}
+.drawer .tip{font-size:11px;margin-top:16px;line-height:1.4;opacity:.6}
+.drawer .dhome{margin-top:10px}
+.drawer .dhome .btn{min-height:34px;font-size:12.5px;padding:0 8px}
+.drawer .dhome .btn svg{width:16px;height:16px}
+.drawer .group{font-size:11.5px;margin:12px 0 2px}
+.drawer .item{grid-template-columns:1fr 10px;gap:6px;padding:9px 2px}
+.drawer .item .en,.drawer .item .ar{grid-column:1}
+.drawer .item .en{font-size:13.5px;line-height:1.3}
+.drawer .item .ar{font-size:14px;line-height:1.5;text-align:left}
+.drawer .item .chev{grid-column:2;grid-row:1/3;font-size:16px}
+.drawer .item.rtl .ar{text-align:right}
+.drawer .seg button{flex:1 1 0;min-width:0;padding:4px 6px;font-size:12.5px;white-space:nowrap}
+.drawer .seg button.on{background:var(--head);color:var(--bg);border-color:var(--head)}
+.drawer .seg.col{flex-direction:column}
+.drawer .size .btn{width:36px;min-width:0}
+.drawer .group{display:block;padding-bottom:4px}
+.drawer .group span{display:block}
+.drawer .group .ar{text-align:left;font-weight:400;opacity:.85;margin-top:1px}
+.drawer .dhome .btn{white-space:nowrap;font-size:12px}
+
 @media(max-width:420px){.row{gap:10px}.item{grid-template-columns:1fr 1fr 12px}}
+.xc{display:inline-block;width:22px;height:22px;background:currentColor;-webkit-mask:url(cross-white.png) center/contain no-repeat;mask:url(cross-white.png) center/contain no-repeat;vertical-align:middle}
+.drawer .dhome .btn .xc{width:22px;height:22px}
 </style>
 </head>
 <body>
@@ -235,7 +273,7 @@ const linesOf = f => f.lines.map(l => Array.isArray(l) ? {en: l[0], ar: l[1]} : 
 const ICON = {
   gear: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>`,
   list: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>`,
-  cross: `<svg><use href="#cc"/></svg>`,
+  cross: `<span class="xc" aria-hidden="true"></span>`,
   phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>`
 };
 const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -278,8 +316,8 @@ function listHTML(q, curId) {
 function introEl() {
   const v = document.createElement("div"); v.className = "view";
   v.innerHTML = `<main class="intro">
-    <header class="iband"><img class="icx" src="cross-white.png" alt="" aria-hidden="true">
-      <h1>The Prayers of the Fractions</h1><p class="ar">صلوات القِسَم</p></header>
+    <header class="iband"><div class="it"><h1>The Prayers of the Fractions</h1><p class="ar">صلوات القِسَم</p></div>
+      <img class="icx" src="cross-white.png" alt="" aria-hidden="true"></header>
     <div class="imid"><button class="enter" data-go="list">Enter<span class="ar">دخول</span></button></div>
     <footer class="ifoot"><div class="orn"></div>
       <p class="pb">Fractions Prepared By:</p><p class="nm">Fr. Mina Shaheid</p>
@@ -528,7 +566,7 @@ function rerender() {               /* after a settings change: same screen, no 
 
 /* ---------- DRAWERS ---------- */
 function buildSet() {
-  const seg = (key, cur, opts) => `<div class="seg" role="group">${opts.map(([k, t, s, c]) =>
+  const seg = (key, cur, opts) => `<div class="seg${key === "orient" ? " col" : ""}" role="group">${opts.map(([k, t, s, c]) =>
     `<button class="${cur === k ? "on" : ""}${c ? " " + c : ""}" data-${key}="${k}" aria-pressed="${cur === k}">${t}${s ? `<span class="s">${s}</span>` : ""}</button>`).join("")}</div>`;
   dSet.innerHTML = `<h3>Settings <span class="ar">الإعدادات</span></h3>
     <div class="set"><div class="lbl"><span>Text size</span><span class="ar">حجم الخط</span></div>
