@@ -1,9 +1,9 @@
 /* Lets the installed app open with no internet (for example in church with weak Wi-Fi).
    Always tries the internet first so new fractions and fixes show up, and falls back
    to the last saved copy when offline. */
-const CACHE = "fractions-v1";
+const CACHE = "fractions-v3";
 const CORE = ["./", "index.html", "fractions.js", "manifest.webmanifest",
-  "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
+  "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "cross-white.png", "bg-cross-light.png", "bg-cross-dark.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
